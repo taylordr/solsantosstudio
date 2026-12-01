@@ -42,7 +42,7 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 a:focus-visible,.btn:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .hero{position:relative;overflow:hidden}
-.sun{position:absolute;right:-6vw;top:-30px;width:min(560px,70vw);z-index:0;pointer-events:none}
+.sun{position:absolute;right:max(2vw,8px);top:24px;width:min(520px,52vw);z-index:0;pointer-events:none}
 .hero .band{position:relative;z-index:1}
 .kicker{font-weight:600;color:var(--sun);margin-bottom:10px}
 .lede{font-size:18px;max-width:46ch;margin-top:18px}
@@ -97,7 +97,8 @@ footer{border-top:1.5px solid var(--ink)}
 .foot a{display:block;padding:4px 0;text-decoration:none}
 .foot a:hover{text-decoration:underline}
 .view{display:none}.view.on{display:block}
-@media(prefers-reduced-motion:no-preference){.rays{transform-origin:200px 200px;animation:turn 90s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}}
+@media(prefers-reduced-motion:no-preference){.rays{transform-origin:200px 262px;animation:sway 7s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.5deg) scale(.985)}to{transform:rotate(2.5deg) scale(1.015)}}}
+@media(max-width:1100px){.sun{opacity:.35}}
 @media(max-width:860px){.drop,.split{grid-template-columns:minmax(0,1fr)}.drop:nth-child(even) .dropimg{order:0}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip a:first-child{grid-row:auto;grid-column:1/-1}.strip a:first-child img{aspect-ratio:16/10}.how{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){.cats{grid-template-columns:minmax(0,1fr)}.cat img{aspect-ratio:2/1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.card h3{font-size:18px}.foot-card{flex-direction:column;align-items:stretch}.timeline li{grid-template-columns:minmax(0,1fr);gap:2px}nav a{padding:8px 9px;font-size:14px}.sun{opacity:.5}}
 </style>
@@ -120,7 +121,7 @@ footer{border-top:1.5px solid var(--ink)}
 <main>
 <section class="view" id="v-home">
 <div class="hero">
-<svg class="sun" viewBox="0 0 400 400" aria-hidden="true"><g class="rays" fill="var(--sun)" opacity=".9" id="rays"></g><circle cx="200" cy="200" r="92" fill="var(--sun)"/></svg>
+<svg class="sun" viewBox="0 0 400 280" aria-hidden="true"><defs><clipPath id="sc"><rect x="8" y="6" width="384" height="262"/></clipPath></defs><g clip-path="url(#sc)"><g class="rays" fill="var(--sun)" id="rays"></g></g><path d="M150 262a50 50 0 0 1 100 0z" fill="var(--sun)"/></svg>
 <div class="band wrap">
 <div class="kicker">Small batch. Handmade. Stay Metal.</div>
 <h1>Treasures forged<br>in Wyoming</h1>
@@ -179,7 +180,7 @@ footer{border-top:1.5px solid var(--ink)}
 
 <section class="view" id="v-about">
 <div class="hero">
-<svg class="sun" viewBox="0 0 400 400" aria-hidden="true"><g class="rays" fill="var(--sun)" opacity=".9" id="rays2"></g><circle cx="200" cy="200" r="92" fill="var(--sun)"/></svg>
+<svg class="sun" viewBox="0 0 400 280" aria-hidden="true"><defs><clipPath id="sc2"><rect x="8" y="6" width="384" height="262"/></clipPath></defs><g clip-path="url(#sc2)"><g class="rays" fill="var(--sun)" id="rays2"></g></g><path d="M150 262a50 50 0 0 1 100 0z" fill="var(--sun)"/></svg>
 <div class="band wrap">
 <div class="kicker">About the studio</div>
 <h1>It started with Great Grandpa Roe's rocks</h1>
@@ -237,7 +238,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const price=x=>x.p?"$"+x.p:"Price on request";
 const CAT={shop:["Shop all","Every piece from the studio. Available pieces are ready to ship, and the sold archive shows what has come off the bench lately."],earrings:["Earrings","Fringe and stone earrings in sterling and copper, made in small runs."],necklaces:["Necklaces","Stone bolos and pendants on leather cord, in copper and sterling. Most are made to order."],rings:["Rings","One-of-a-kind stone rings in sterling silver. Each ring is a single size, listed on the piece."]};
 // rays
-const rays=[...Array(16)].map((_,i)=>`<path d="M196 70 C186 40 214 30 204 0 L212 0 C224 32 196 42 204 70 Z" transform="rotate(${i*22.5} 200 200)"/>`).join("");
+// wavy fan of rays, after the Sol Santos logo: a half sun rising with flame-like rays
+function sunRays(cx,cy){
+let out="";const n=9;
+for(let i=0;i<n;i++){
+const a=Math.PI+Math.PI*(i+.5)/n,ca=Math.cos(a),sa=Math.sin(a),px=-sa,py=ca;
+const r0=62,r1=300,steps=28,L=[],R=[];
+for(let s=0;s<=steps;s++){const t=s/steps,r=r0+(r1-r0)*t,w=6+21*t,off=9*Math.sin(t*Math.PI*2.6+i*.9)*(.35+t);
+const x=cx+ca*r+px*off,y=cy+sa*r+py*off;L.push(`${(x+px*w).toFixed(1)} ${(y+py*w).toFixed(1)}`);R.unshift(`${(x-px*w).toFixed(1)} ${(y-py*w).toFixed(1)}`)}
+out+=`<path d="M${L.join(" L")} L${R.join(" L")}Z"/>`}
+return out}
+const rays=sunRays(200,262);
 document.getElementById("rays").innerHTML=rays;document.getElementById("rays2").innerHTML=rays;
 // strip
 document.getElementById("strip").innerHTML=["stacks","fire-and-ice","number8-opal","hubei","kingman-trio","palomino","new-lander"].map(id=>`<a href="#rings"><img src="img/${id}.jpg" alt="${esc(id==="stacks"?"Turquoise and opal rings stacked on one finger":by(id).n+" ring")}"></a>`).join("");
@@ -248,7 +259,7 @@ const DROPS=[
 {date:"Signature",n:"Bolo, cuff, fringe",img:"bolo-cuff",d:"Hammered copper cuffs and stone bolos on leather cord. Each is made to order around the stone you choose, including agates from the original rockhounding collection.",items:[],cta:"#necklaces"}
 ];
 document.getElementById("drops").innerHTML=DROPS.map(c=>`<article class="drop"><div class="dropimg"><img src="img/${c.img}.jpg" alt="${esc(c.n)}" loading="lazy"></div><div><span class="date">${esc(c.date)}</span><h2>${esc(c.n)}</h2><p style="margin-top:12px">${esc(c.d)}</p>${c.items.length?`<div class="mini">${c.items.map(id=>{const x=by(id);return `<a href="#rings"><img src="img/${x.id}.jpg" alt="" loading="lazy"><b>${esc(x.n)}</b><span class="price">${x.st==="sold"?"Sold":price(x)}</span></a>`}).join("")}</div>`:""}<a class="btn solid" href="${c.cta}">${c.cta==="#rings"?"Shop rings":"See necklaces"}</a></div></article>`).join("");
-document.getElementById("cats").innerHTML=[["earrings",null,"Earrings"],["necklaces","bolo-cuff","Necklaces"],["rings","sierra-bella","Rings"]].map(([t,img,l])=>`<a class="cat" href="#${t}">${img?`<img src="img/${img}.jpg" alt="" loading="lazy">`:`<svg viewBox="0 0 400 300" style="display:block;width:100%;aspect-ratio:4/3;background:var(--sunbg)" aria-hidden="true"><g fill="#f5ecdb">${[...Array(16)].map((_,i)=>`<path d="M196 70 C186 40 214 30 204 0 L212 0 C224 32 196 42 204 70 Z" transform="translate(0 50) rotate(${i*22.5} 200 200)"/>`).join("")}<circle cx="200" cy="250" r="92"/></g><text x="200" y="262" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="30" fill="#1a1511">Ask Sara</text></svg>`}<span>${l}<span aria-hidden="true">→</span></span></a>`).join("");
+document.getElementById("cats").innerHTML=[["earrings",null,"Earrings"],["necklaces","bolo-cuff","Necklaces"],["rings","sierra-bella","Rings"]].map(([t,img,l])=>`<a class="cat" href="#${t}">${img?`<img src="img/${img}.jpg" alt="" loading="lazy">`:`<svg viewBox="0 0 400 300" style="display:block;width:100%;aspect-ratio:4/3;background:var(--sunbg)" aria-hidden="true"><g fill="#f5ecdb">${sunRays(200,270)}<path d="M150 270a50 50 0 0 1 100 0z"/></g><rect y="270" width="400" height="30" fill="var(--sunbg)"/><text x="200" y="292" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="22" fill="#f5ecdb">Ask Sara</text></svg>`}<span>${l}<span aria-hidden="true">→</span></span></a>`).join("");
 // shop
 let filt="all";
 const sortEl=document.getElementById("sort");
